@@ -1,5 +1,5 @@
 import type { JSX as ReactJSX } from 'react'
-import { h } from './h'
+import { h, serializeFragment } from './h'
 import type { Component } from './runtime/component'
 
 type GeaComponentConstructor<P extends Record<string, any> = any> = new (...args: any[]) => Component<P>
@@ -115,5 +115,5 @@ export const jsxs = jsx
 
 export function Fragment(props: { children?: any }): any {
   const children = props?.children
-  return Array.isArray(children) ? children.join('') : (children ?? '')
+  return serializeFragment(children)
 }
