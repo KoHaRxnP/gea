@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import { describe, it, beforeEach, afterEach } from 'node:test'
 import { JSDOM } from 'jsdom'
 import { h } from '../src/h'
+import { Fragment, jsx } from '../src/jsx-runtime'
 
 let restore: () => void
 function installDom() {
@@ -45,6 +46,30 @@ describe('h — tag', () => {
   })
   it('preserves HTML-string children starting with <', () => {
     assert.equal(h('div', null, '<span>s</span>'), '<div><span>s</span></div>')
+  })
+  it('serializes Text nodes as escaped text', () => {
+    const text = document.createTextNode('<text & content>')
+    assert.equal(h('div', null, text), '<div>&lt;text &amp; content&gt;</div>')
+  })
+  it('serializes DocumentFragments by their child nodes', () => {
+    const fragment = document.createDocumentFragment()
+    fragment.append(document.createElement('span'), document.createTextNode('tail'))
+    assert.equal(h('div', null, fragment), '<div><span></span>tail</div>')
+  })
+})
+
+describe('automatic JSX runtime', () => {
+  beforeEach(() => installDom())
+  afterEach(() => restore())
+
+  it('returns Fragment children without passing them through h', () => {
+    assert.equal(jsx(Fragment, { children: 'x' }), 'x')
+    assert.equal(jsx(Fragment, { children: ['a', 'b'] }), 'ab')
+    assert.equal(jsx(Fragment, null), '')
+  })
+  it('serializes Text node children through jsx', () => {
+    const text = document.createTextNode('text node child')
+    assert.equal(jsx('div', { children: text }), '<div>text node child</div>')
   })
 })
 
