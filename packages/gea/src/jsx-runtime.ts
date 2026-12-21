@@ -103,6 +103,7 @@ export declare namespace JSX {
 }
 
 export function jsx(type: any, props: any, key?: string): any {
+  if (type === Fragment) return Fragment(props ?? {})
   const normalized = props == null ? {} : { ...props }
   const children = normalized.children
   delete normalized.children
