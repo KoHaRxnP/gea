@@ -34,6 +34,23 @@ function _escapeText(v: string): string {
   return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }
 
+function _serializeNode(node: Node): string {
+  switch (node.nodeType) {
+    case 1: // Element
+      return (node as Element).outerHTML
+    case 3: // Text
+    case 4: // CDATA section
+      return _escapeText(node.textContent ?? '')
+    case 8: // Comment
+      return `<!--${node.textContent ?? ''}-->`
+    case 9: // Document
+    case 11: // DocumentFragment
+      return Array.from(node.childNodes, _serializeNode).join('')
+    default:
+      return node.textContent ? _escapeText(node.textContent) : ''
+  }
+}
+
 export function h(tag: any, props: Props, ...rest: any[]): string {
   const children = rest.flat(Infinity)
   // Component class: instantiate and stringify via toString (returns HTML).
@@ -75,7 +92,7 @@ export function h(tag: any, props: Props, ...rest: any[]): string {
     if (c == null || c === false || c === true) continue
     if (typeof c === 'string') html += c.startsWith('<') ? c : _escapeText(c)
     else if (typeof c === 'number') html += String(c)
-    else if (c && typeof (c as any).nodeType === 'number') html += (c as HTMLElement).outerHTML
+    else if (c && typeof (c as any).nodeType === 'number') html += _serializeNode(c as Node)
     else html += String(c)
   }
   html += `</${tag}>`
