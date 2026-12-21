@@ -34,6 +34,17 @@ function _escapeText(v: string): string {
   return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }
 
+export function serializeFragment(children: any): string {
+  const values = Array.isArray(children) ? children.flat(Infinity) : [children]
+  return values
+    .filter((child) => child != null && typeof child !== 'boolean')
+    .map((child) => {
+      if (child && typeof child.nodeType === 'number') return _serializeNode(child as Node)
+      return String(child)
+    })
+    .join('')
+}
+
 function _serializeNode(node: Node): string {
   switch (node.nodeType) {
     case 1: // Element
