@@ -67,6 +67,14 @@ describe('automatic JSX runtime', () => {
     assert.equal(jsx(Fragment, { children: ['a', 'b'] }), 'ab')
     assert.equal(jsx(Fragment, null), '')
   })
+  it('serializes DOM nodes nested inside Fragment children', () => {
+    const text = document.createTextNode('<text &>')
+    const element = document.createElement('em')
+    assert.equal(
+      jsx(Fragment, { children: ['before', [text, element], 'after'] }),
+      'before&lt;text &amp;&gt;<em></em>after',
+    )
+  })
   it('serializes Text node children through jsx', () => {
     const text = document.createTextNode('text node child')
     assert.equal(jsx('div', { children: text }), '<div>text node child</div>')
